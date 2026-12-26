@@ -357,18 +357,83 @@ if page == "✦  Обзор":
         if total > 5:
             st.caption(f"И ещё {total - 5} привычек — открой раздел «Мои привычки».")
 
-    st.markdown('<div class="section-head"><h2>Твой AI-наставник</h2></div>', unsafe_allow_html=True)
+    
+    st.markdown(
+        '<div class="section-head"><h2>Быстрое добавление привычек</h2></div>',
+        unsafe_allow_html=True,
+    )
+
     st.markdown(
         """
         <div class="coach-card">
-          <div class="coach-icon">✧</div>
-          <h3 style="margin:12px 0 5px 0">Знакомься с HabitMind AI</h3>
-          <div class="small-muted">Персональный помощник, который поможет анализировать привычки, находить препятствия и строить реалистичный план.</div>
-          <div class="tip">Скоро здесь появятся персональные рекомендации на основе твоего прогресса.</div>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <div class="coach-icon">✦</div>
+            <h3 style="margin:0;">Твой помощник HabitMind</h3>
+        </div>
+        <div class="small-muted">
+            Напиши, какую привычку хочешь добавить.
+            Я помогу оформить её и сохранить в твой список.
+        </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    if "overview_chat_history" not in st.session_state:
+        st.session_state.overview_chat_history = []
+
+    if not st.session_state.overview_chat_history:
+        with st.chat_message("assistant"):
+            st.markdown(
+                "Привет! 👋 Напиши, какую привычку хочешь добавить.\n\n"
+                "Например: «Добавь прогулку на 30 минут каждый день»."
+            )
+
+    for message in st.session_state.overview_chat_history:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    prompt = st.chat_input(
+        "Например: добавь чтение перед сном",
+        key="overview_habit_input",
+    )
+
+    if prompt:
+        st.session_state.overview_chat_history.append({
+            "role": "user",
+            "content": prompt,
+        })
+
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Помогаю добавить привычку..."):
+                try:
+                    response = requests.post(
+                        f"{API_BASE}/ai/add-habit",
+                        json={"message": prompt},
+                        timeout=120,
+                    )
+                    response.raise_for_status()
+
+                    data = response.json()
+                    answer = data["answer"]
+
+                    st.markdown(answer)
+
+                    st.session_state.overview_chat_history.append({
+                        "role": "assistant",
+                        "content": answer,
+                    })
+
+                    if data.get("created_habit"):
+                        st.rerun()
+
+                except requests.exceptions.RequestException as exc:
+                    st.error(f"Не удалось связаться с AI: {exc}")
+                except (ValueError, KeyError):
+                    st.error("Сервер вернул неожиданный ответ.")
 
 # ----------------------------- Habit manager ------------------------
 
