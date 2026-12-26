@@ -1,42 +1,133 @@
-# 🌠 Habit Tracker
+# ✦ HabitMind AI
 
-Простое веб-приложение для отслеживания полезных привычек.
+### Your habits. Your goals. Your AI companion.
 
-Проект разработан с использованием FastAPI, SQLite и Streamlit.
+**HabitMind AI** - интеллектуальный трекер привычек, объединяющий инструменты самоорганизации с возможностями искусственного интеллекта.
 
-# ENG description Habit Tracker
-Study project "Habit Tracker" is a simple and intuitive app designed to help you build, track, and maintain healthy daily habits. This project allows you to set up personal routines, monitor your progress, and stay motivated as you improve your everyday life—one small step at a time!
+Приложение помогает создавать и отслеживать полезные привычки, управлять личными целями. Также вы можете получить персональные рекомендации от AI Coach.
 
-Forming good habits can be challenging, but tracking them makes it easier! Whether you’re drinking more water, exercising, reading, or meditating, Habit Tracker helps you stay consistent and motivated.
+Вместо обычного ручного ввода пользователь может формулировать запросы естественным языком - AI-помощник распознает намерение и помогает добавить новую привычку в систему.
 
-## Возможности
+### ENG description HabitMind AI
+HabitMind AI is an intelligent habit-tracking application designed to help users build better habits and achieve their personal goals. It combines a simple and user-friendly interface with AI-powered features, making habit management more engaging, convenient, and effective.
 
-- Создание привычек
+The application includes two AI assistants powered by Qwen3.6-27B. The AI Habit Assistant helps users quickly create new habits using natural language, while the AI Coach provides personalized recommendations, motivation, and guidance based on the user's current habits. HabitMind AI aims to turn everyday habit tracking into a more thoughtful and motivating self-development experience.
+
+---
+
+## ⚙ Основные возможности
+
+### 📜 Управление привычками
+- Создание новых привычек
 - Просмотр списка привычек
-- Редактирование привычек
+- Редактирование информации
 - Удаление привычек
-- Отметка привычки как внедрённой
+- Изменение статуса выполнения
 - Фильтрация привычек по статусу
 - Отображение прогресса выполнения
+- Указание приоритета и периодичности
 
-## Технологии
+### 🙋‍♀️ AI Habit Assistant
+Интеллектуальный помощник, который позволяет создавать привычки с помощью естественного языка.
 
-### Backend
-- FastAPI
-- SQLAlchemy
-- SQLite
-- Pydantic
+Например:
 
-### Frontend
-- Streamlit
-- Requests
+> "Хочу начать читать по 20 минут каждый день"
 
-## Структура проекта
+AI анализирует сообщение, определяет намерение пользователя, извлекает параметры привычки и передает структурированные данные backend для проверки и сохранения.
+
+### 💜 AI Coach
+Персональный AI-помощник на базе Qwen, который умеет:
+- Анализировать текущий список привычек
+- Отвечать на вопросы пользователя
+- Предлагать практические рекомендации
+- Помогать планировать внедрение привычки
+- Поддерживать мотивацию на пути к целям 
+
+### 🌟 Пользовательский интерфейс
+- Современный интерфейс на Streamlit
+- Отдельные разделы для обзора, управления привычками и AI Coach
+- Диалоговое взаимодействие с AI
+- Единая визуальная статистика приложения
+
+---
+
+## 🔨 Технологический стек
+
+| Технология | Назначение |
+|---|---|
+| Python | Основной язык программирования |
+| Streamlit | Frontend |
+| FastAPI | Backend и REST API |
+| SQLite | База данных |
+| SQLAlchemy | ORM |
+| Pydantic | Валидация данных |
+| Requests | HTTP-запросы |
+| python-dotenv | Управление переменными окружения |
+| Qwen3.6-27B | Языковая модель |
+
+---
+
+## 🧱 Архитектура проекта
+
+HabitMind AI построен по принципу разделения frontend, backend, базы данных и AI-сервиса.
 
 ```text
-Habit-tracker/
+                 USER
+                   |
+                   v
+          STREAMLIT FRONTEND
+                   |
+                   v
+            FASTAPI BACKEND
+              /         \
+             v           v
+          SQLITE       QWEN API
+        DATABASE      AI SERVICE
+```
+
+**Frontend - Streamlit**
+
+Обеспечивает взаимодействие пользователя с приложением, отображает привычки и предоставляет интерфейс для общения с AI.
+
+**Backend - FastAPI**
+
+Обрабатывает HTTP-запросы, реализует бизнес-логику, проверяет данные и управляет операциями с привычками.
+
+**Database - SQLite**
+
+Хранит информацию о привычках пользователя.
+
+**AI Layer - Qwen API**
+
+Обеспечивает обработку естественного языка, генерацию ответов и интеллектуальную поддержку пользователя.
+
+Важно: языковая модель не обращается к базе напрямую. Создание привычек выполняется backend после проверки результата обработки AI.
+
+---
+
+## 🤖 Интеграция искусственного интеллекта
+
+В проекте используется языковая модель **Qwen3.6-27B** через OpenAI-compatible API.
+
+AI интегрирован в два пользовательских сценария:
+
+| Компонент | Функция |
+|---|---|
+| AI Coach | Диалог, анализ привычек и рекомендации |
+| AI Habit Assistant | Распознавание запросов на создание привычек |
+
+Для работы с моделью используются параметры конфигурации API, хранящиеся в переменных окружения.
+
+---
+
+## 📁 Структура проекта
+
+```text
+HabitMind-AI/
 │
 ├── backend/
+│   ├── ai.py
 │   ├── crud.py
 │   ├── database.py
 │   ├── main.py
@@ -48,16 +139,23 @@ Habit-tracker/
 │
 ├── habits.db
 ├── requirements.txt
+├── .env
+├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-## Установка
+Файл `.env` содержит секретные параметры API и не должен публиковаться в репозитории.
+
+---
+
+## ✨ Установка и настройка
 
 ### 1. Клонировать репозиторий
 
 ```bash
-git clone <repo_url>
-cd Habit-tracker
+git clone https://github.com/Renata-Mansurova/HabitMind-AI.git
+cd HabitMind-AI
 ```
 
 ### 2. Создать виртуальное окружение
@@ -66,11 +164,6 @@ Windows:
 
 ```bash
 python -m venv venv
-```
-
-Активировать:
-
-```bash
 venv\Scripts\activate
 ```
 
@@ -80,7 +173,23 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Запуск проекта
+### 4. Настройка переменных окружения
+
+Создайте файл `.env` в корневой директории проекта:
+
+```env
+LLM_BASE_URL=http://77.50.203.6/v1
+LLM_MODEL=qwen3.6-27b
+LLM_API_KEY=your_api_key
+HABIT_API_URL=http://127.0.0.1:8000
+```
+Замените `your_api_key` на собственный API-ключ провайдера.
+
+---
+
+## 🎆 Запуск проекта
+
+Для работы приложения необходимо запустить backend и frontend в двух отдельных терминалах.
 
 ### Запуск backend
 
@@ -112,39 +221,30 @@ streamlit run frontend/app.py
 
 Frontend откроется в браузере автоматически.
 
+---
+
 ## API Endpoints
 
-### Получить все привычки
+### Управление привычками
 
-```http
-GET /habits
-```
+| Метод | Endpoint | Описание |
+|---|---|---|
+| GET | `/habits` | Получение всех привычек |
+| GET | `/habits/{habit_id}` | Получение привычки по ID |
+| POST | `/habits` | Создание привычки |
+| PUT | `/habits/{habit_id}` | Обновление привычки |
+| DELETE | `/habits/{habit_id}` | Удаление привычки |
 
-### Получить привычку по ID
+### AI-функциональность
 
-```http
-GET /habits/{habit_id}
-```
+| Метод | Endpoint | Описание |
+|---|---|---|
+| POST | `/ai/chat` | Общение с AI Coach |
+| POST | `/ai/add-habit` | Обработка запроса на создание привычки |
 
-### Создать привычку
+---
 
-```http
-POST /habits
-```
-
-### Обновить привычку
-
-```http
-PUT /habits/{habit_id}
-```
-
-### Удалить привычку
-
-```http
-DELETE /habits/{habit_id}
-```
-
-## Модель привычки
+## 🧩 Пример модели привычки
 
 ```json
 {
@@ -155,3 +255,30 @@ DELETE /habits/{habit_id}
   "frequency": "Каждый день",
   "completed": false
 }
+```
+
+---
+
+## 🔮 Планы развития
+
+Возможные направления дальнейшего развития HabitMind AI:
+
+- История выполнения привычек по дням.
+- Аналитика и визуализация прогресса.
+- Система серий выполнения (streaks).
+- Персональные планы формирования привычек.
+- Напоминания и уведомления.
+- Расширенная персонализация рекомендаций AI Coach.
+- Предложения опций привычек для внедрения (здоровых).
+
+---
+
+## 💡 Идея проекта
+
+HabitMind AI создан с идеей, что большие изменения начинаются с небольших ежедневных действий.
+
+Проект объединяет привычный трекер задач с интеллектуальными возможностями AI, помогая пользователю не просто записывать цели, а осознанно двигаться к ним.
+
+Рожден проект из собственной боли и неспособности к самоорганизации😅
+
+**HabitMind AI — маленькие шаги, осознанные решения, большие изменения.**
