@@ -1,15 +1,21 @@
+import requests
+
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from backend.database import engine, Base, get_db
 from backend import crud
 from backend.schemas import HabitCreate, HabitResponse, HabitUpdate
 
-from backend.models import Habits
+from backend.ai import ask_qwen
 
 app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
+
+class AIChatRequest(BaseModel):
+    message: str
 
 @app.get("/")
 def root():
@@ -50,3 +56,33 @@ def delete_habit(habit_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Habit not found")
     
     return {'message': 'Habit deleted successfully'}
+
+@app.post("/ai/chat")
+def ai_chat(
+    request: AIChatRequest,
+    db: Session = Depends(get_db)
+):
+    habits = crud.get_all(db)
+
+    habits_data = [
+        {
+            "name": h.name,
+            "notes": h.notes,
+            "priority": h.priority,
+            "frequency": h.frequency,
+            "completed": h.completed,
+        }
+        for h in habits
+    ]
+
+    try:
+        answer = ask_qwen(request.message, habits_data)
+        return {"answer": answer}
+
+    except requests.RequestException as e:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Ошибка обращения к AI API: {e}"
+        )
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
