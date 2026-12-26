@@ -124,7 +124,7 @@ AI интегрирован в два пользовательских сцен�
 ## 📁 Структура проекта
 
 ```text
-HabitMind-AI/
+Habit-tracker/
 │
 ├── backend/
 │   ├── ai.py
